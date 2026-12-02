@@ -1,4 +1,4 @@
--- CAMP - 2410 Script (With Instant Character Reset in ⚙️ Menu)
+-- CAMP - 2410 Script (Fast Load + Instant Character Reset in ⚙️ Menu)
 -- Theme: Blue / Black / White
 
 local Players = game:GetService("Players")
@@ -7,8 +7,9 @@ local UserInputService = game:GetService("UserInputService")
 local Camera = workspace.CurrentCamera
 local LocalPlayer = Players.LocalPlayer
 
-if LocalPlayer.PlayerGui:FindFirstChild("CAMP_2410_UI") then
-    LocalPlayer.PlayerGui.CAMP_2410_UI:Destroy()
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+if PlayerGui:FindFirstChild("CAMP_2410_UI") then
+    PlayerGui.CAMP_2410_UI:Destroy()
 end
 
 local States = {
@@ -30,7 +31,7 @@ local Colors = {
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "CAMP_2410_UI"
 ScreenGui.ResetOnSpawn = false
-ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+ScreenGui.Parent = PlayerGui
 
 -- ปุ่ม "2410!" (ล็อกตำแหน่งไว้ ขยับไม่ได้)
 local TogglePos = UDim2.new(0.05, 0, 0.14, 0)
@@ -244,11 +245,6 @@ local Avatar = Instance.new("ImageLabel")
 Avatar.Size = UDim2.new(0, 42, 0, 42)
 Avatar.Position = UDim2.new(0, 0, 0, 2)
 Avatar.BackgroundColor3 = Colors.DarkBlue
-Avatar.Image = Players:GetUserThumbnailAsync(
-    LocalPlayer.UserId,
-    Enum.ThumbnailType.HeadShot,
-    Enum.ThumbnailSize.Size100x100
-)
 Avatar.Parent = Footer
 
 local AvatarCorner = Instance.new("UICorner")
@@ -259,6 +255,20 @@ local AvatarStroke = Instance.new("UIStroke")
 AvatarStroke.Color = Colors.Blue
 AvatarStroke.Thickness = 1.5
 AvatarStroke.Parent = Avatar
+
+-- โหลดรูปโปรไฟล์แยก Thread ไม่ให้ UI ค้าง
+task.spawn(function()
+    local ok, thumb = pcall(function()
+        return Players:GetUserThumbnailAsync(
+            LocalPlayer.UserId,
+            Enum.ThumbnailType.HeadShot,
+            Enum.ThumbnailSize.Size100x100
+        )
+    end)
+    if ok and thumb and Avatar then
+        Avatar.Image = thumb
+    end
+end)
 
 local DisplayNameLbl = Instance.new("TextLabel")
 DisplayNameLbl.Size = UDim2.new(1, -92, 0, 20)
